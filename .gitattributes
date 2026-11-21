@@ -1,0 +1,3 @@
+# Text files use LF line endings, in the repository and in the working folder.
+# Git detects binary files (images, backups) by itself and leaves them unchanged.
+* text=auto eol=lf
