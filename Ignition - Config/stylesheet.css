@@ -1,0 +1,21 @@
+/*
+    stylesheet.css
+    Reference copy of the Advanced Stylesheet in the Ignition project ShopfloorTools
+    (Perspective -> Styles -> stylesheet.css). NOT used from here: keep it in step with the project.
+    Holds only what the Style editor cannot do. Selectors need the .psc- prefix; on a component
+    the class is typed without it (e.g. "Spaced"). Style classes Card, Page, BigNumber and
+    CardTitle are built in the Style editor and are not listed here.
+*/
+
+.psc-Spaced {              /* used as class "Spaced" on a Flex Container */
+  gap: 8px;                /* space between its children, rows and columns */
+}
+
+.psc-Swatch {              /* small legend square */
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.psc-SwatchRun  { background-color: #8FBEE0; }   /* running, as the mockup */
+.psc-SwatchDown { background-color: #83878C; }   /* downtime, as the mockup */
