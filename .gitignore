@@ -1,0 +1,14 @@
+# Secrets and local settings
+.env
+
+# Database and Gateway backups (large, and may hold credentials)
+*.bak
+*.gwbk
+
+# Logs
+*.log
+
+# Windows and editor clutter
+Thumbs.db
+desktop.ini
+.vscode/
