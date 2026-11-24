@@ -51,7 +51,8 @@ flowchart LR
         EVT[("downtime_events")]
         ISS[("downtime_issues")]
         MAP[("sensor_line_mapping<br/>+ lines")]
-        LISTS[("people + downtime_reasons")]
+        PPL[("people")]
+        RSN[("downtime_reasons")]
         FLT[("downtime_filters<br/>+ downtime_filter_exclusions")]
         PROC["Report procedures<br/>sp_get_downtime_summary<br/>sp_get_downtime_log<br/>sp_get_downtime_log_options<br/>sp_save_downtime_filter"]
         ERR[("system_error_log")]
@@ -63,14 +64,15 @@ flowchart LR
     JOB -->|running and down periods| EVT
     JOB -.->|on failure| ERR
     EVT --> OPS
-    LISTS --> OPS
+    PPL --> OPS
+    RSN --> OPS
     OPS -->|log, respond, fix| ISS
     EVT --> PROC
     ISS --> PROC
     PROC -->|save filter| FLT
     FLT -->|list, load filter| NQ
     MAP -->|line list| NQ
-    LISTS -->|person by login| NQ
+    PPL -->|person by login| NQ
     PROC --> NQ
     NQ --> UI
 ```
