@@ -67,7 +67,10 @@ flowchart LR
     OPS -->|log, respond, fix| ISS
     EVT --> PROC
     ISS --> PROC
-    FLT <--> PROC
+    PROC -->|save filter| FLT
+    FLT -->|list, load filter| NQ
+    MAP -->|line list| NQ
+    LISTS -->|person by login| NQ
     PROC --> NQ
     NQ --> UI
 ```
@@ -100,9 +103,10 @@ How it behaves:
   90-day transactions (about 70 seconds on the development laptop), then continues in real time.
   The same code handles both: a simulated clock moves forward from the last message.
 - **Repeatable.** Random numbers are seeded from stable values (sensor, line, time), so a restart
-  produces the same messages instead of new ones.
+  produces the same messages instead of new ones. Issues are seeded with the stop's id: a restart
+  repeats them too, but a regeneration made at a different time gives different ones (see section 8).
 - **Realistic lines.** Each line draws a weekly profile (Stable, Typical or Troubled) that sets how
-  long it runs and how long its stops last. Stops last minutes to hours, never days.
+  long it runs and how long its stops last. Stops last from 15 minutes to 12 hours, never days; the weekly shutdown below is the only longer stop.
 - **Weekly shutdown.** Lines stop at Saturday 23:59:59 and restart on Monday 00:00. Nothing is sent
   on Sundays.
 - **Heartbeat.** A sensor sends a message when its state changes, or every 2 hours if it does not.
@@ -125,10 +129,15 @@ All objects are built by the numbered scripts in `SQL\build\` (001 to 022), run 
   when, so a replaced sensor keeps its history. A trigger rejects overlapping assignments.
 - **Issues.** `downtime_issues` holds who worked on each stop, when the response started, the
   reason, and when it was fixed. One stop can have several issues.
-- **Report procedures.** The screens never query tables directly: each Named Query runs one tested
-  stored procedure.
-- **Error log.** If a procedure fails, it rolls back, writes a row to `system_error_log` and raises
-  the error again, so the SQL Agent job is still marked as failed.
+- **Report procedures.** The report, the downtime log and saving a filter each go through one
+  tested stored procedure (`sp_get_downtime_summary`, `sp_get_downtime_log`,
+  `sp_get_downtime_log_options`, `sp_save_downtime_filter`). Simple lookups (the line list, the
+  saved filters and the logged-in person) are plain SELECT statements in their Named Queries.
+- **Error log.** If a procedure fails unexpectedly, it rolls back, writes a row to `system_error_log`
+  and raises the error again, so the SQL Agent job is still marked as failed. Expected rejections
+  (bad input, error numbers 50000 and up) go back to the caller without a log row. A trigger cannot
+  log its own errors, because its log row would be rolled back with the statement, so the procedure
+  that called it logs them.
 - **Tests.** Every procedure, trigger, view and function has a test script in `SQL\tests\`. Each runs
   inside one transaction that ends with ROLLBACK, so it leaves no rows behind.
 
@@ -156,10 +165,11 @@ All objects are built by the numbered scripts in `SQL\build\` (001 to 022), run 
 | Decision | Reason |
 |---|---|
 | All times stored in UTC (`DATETIME2(3)`) | One reference time, no daylight-saving gaps or repeats in the data |
-| Screens and SQL exchange dates as epoch milliseconds | A number has no time zone, so nothing can shift it on the way; each device shows its own local time |
+| Screens and SQL exchange dates as epoch milliseconds | A number has no time zone, so nothing can shift it on the way; each device shows its own local time. One exception: dates inside the exclusion JSON are UTC text (`YYYY-MM-DD HH:MM:SS.fff`), so saved filters stay readable; a single helper (`report._utc_text`) builds that text, always in UTC |
 | `downtime_events` is a stored table, not a view | Keeps the report fast and gives each stop a fixed id for its issues |
 | Lists sent to procedures as JSON text | Ignition cannot pass a table-valued parameter |
 | One sensor per line | Keeps the line state simple; several sensors per line would need rules to combine them |
+| The weekly shutdown counts as downtime | The database stores nothing about planned stops; they are removed only with the exclusion tool. Measured uptime is about 91% without the shutdowns and about 79% with them |
 | Users read from the project database | One source of truth for people; users and roles travel with the database |
 | Reference copies of Gateway settings and scripts in the repository | Those settings live inside the Gateway; the copies make them reviewable and rebuildable |
 
@@ -171,13 +181,19 @@ All objects are built by the numbered scripts in `SQL\build\` (001 to 022), run 
   of the box. A production system would store salted hashes.
 - **Simulated sensors never fail.** A sensor that stopped sending would leave its line in its last
   state; silent sensors are not detected.
-- **No data retention policy.** All sensor messages are kept. Volume is small (about 126,000 rows,
-  under 15 MB, for almost three years of history), and archiving remains possible later.
+- **No data retention policy.** All sensor messages are kept. Volume is small (measured in
+  November 2026, covering 2024-01-01 onward: about 126,000 sensor messages taking 8 MB, and about
+  12 MB for messages, periods and issues together), and archiving remains possible later.
 - **Regenerated issues can differ.** Issue data is seeded with the stop's id, so two regenerations
   made at different times produce valid but different issues.
 - **History build and Gateway restarts.** Restarting the Gateway while the history is being built
   can make the build stall; the remedy is described in
   [data_generation_procedure.md](data_generation_procedure.md).
+- **Sensor reassignment lag and audit.** `sp_reassign_sensor_line` checks for open stops in
+  `downtime_events`, which the job updates every 5 minutes, so a line that stopped in the last few
+  minutes may not show as down yet. Nothing records who made a reassignment.
+- **Late messages ignored.** A message dated before its line's open period is ignored. This is not
+  expected here, because the simulator inserts messages in time order.
 - **Designer settings kept in step by hand.** Bindings and event scripts live in the Designer;
   [report_view_reference.md](report_view_reference.md) must be updated whenever they change.
 
