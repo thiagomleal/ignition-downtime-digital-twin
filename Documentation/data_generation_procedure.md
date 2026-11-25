@@ -46,7 +46,7 @@ The scripts used are in the repository:
 | `SQL\tests\check_reset_simulator_data.sql` | Read-only: confirms the reset worked |
 | `SQL\tests\check_simulator_data.sql` | Read-only: 10 checks that the rebuilt data follows the design rules |
 
-**Time needed:** about 25 minutes, most of it waiting for the job and the simulator to catch up.
+**Time needed:** about 15 to 20 minutes, most of it waiting for the job and the simulator to catch up.
 
 **Time zones:** the database stores every date in UTC. The Gateway log, the SSMS job history and the Designer show local time. Both appear below; this is expected.
 
@@ -149,7 +149,11 @@ While the job runs, the simulator's technicians log the issues for every stop. T
 
 ### Step 7 — Check the rebuilt data
 
-Wait about 15 minutes after enabling the job, then run `check_simulator_data.sql`. It only reads and returns 10 result grids.
+Wait until the job's **View History** shows its first successful run, then about 5 more minutes (one more job run). Run `check_simulator_data.sql`. It only reads and returns 10 result grids.
+
+If check 6 ("stops without an issue") shows rows, the simulator is still logging the issues for the history: wait 5 minutes and run it again. The script only reads, so running it early does no harm.
+
+**Why wait at all:** the issues can only be logged after the job's first run has built the periods, and the job runs on fixed 5-minute marks, so the first run can be up to 5 minutes after you enable it.
 
 **Expected** (values from the last test, on 2026-11-05; counts grow with the current date):
 
@@ -187,7 +191,7 @@ If every check matches, the data set is complete and correct. From here on it ke
 | Job runs take tens of seconds instead of 0 to 1 s | Slow procedure or blocking | Check the procedure was installed from the current `SQL\build\012_sp_compute_downtime_events.sql` (it builds a fresh query plan on every run) |
 | A check in step 7 fails | — | Run the script again after a few minutes. Data written moments ago may not have been processed yet. If it still fails, note the check number and its result |
 
-## 6. Design notes for evaluators
+## 6. Design choices and known limitations
 
 - **Two writers, two phases.** The simulator writes messages and issues; the procedure writes periods. Keeping the job off until the history is complete avoids running both on half-written data. This step stays manual on purpose: it is part of producing a data set, not of running the system.
 - **Safe to interrupt.** Every history window and issue batch is one transaction. A failure rolls it back, and the next tick redoes it with the same seeded results, so a restart never changes or duplicates data.
