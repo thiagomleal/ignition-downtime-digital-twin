@@ -1,6 +1,6 @@
 /*
     check_simulator_data.sql
-    task-011: checks that the data written by the simulator (sensor_messages, downtime_issues)
+    Checks that the data written by the simulator (sensor_messages, downtime_issues)
     and by sp_compute_downtime_events (downtime_events) follows the design rules.
     Read-only: only SELECT statements, nothing is changed. Safe to run at any time, as often as needed.
     Each check returns one grid, named in its check_name column. Compare each grid with the

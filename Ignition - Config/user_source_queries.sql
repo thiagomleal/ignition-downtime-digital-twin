@@ -6,8 +6,9 @@
     web page (Platform > Security > User Sources > ShopfloorUsers). Keep this file and the Gateway
     in step: change one, change the other. Needed again to rebuild the Gateway (e.g. Docker).
     The sections below are in the same order as the fields on the 8.3 form.
-    Why the users come from ShopfloorDB: see document.md, "Note: why the users come from ShopfloorDB,
-    not Ignition's internal user list" (2026-11-06).
+    Why the users come from ShopfloorDB, not Ignition's internal user list: one list of people for
+    both the login and the data, and users and roles travel with the database
+    (Documentation\architecture.md, section 7).
     Rules:
     - Ignition fills each ? as a prepared-statement parameter, in order.
     - Column names username, firstname, lastname are the names Ignition expects (8.3 form).

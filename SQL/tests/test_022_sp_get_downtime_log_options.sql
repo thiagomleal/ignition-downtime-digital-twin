@@ -25,7 +25,7 @@
     Each case prints PASS, FAIL or SKIP in the Messages tab. Expected: every line PASS (12 checks).
     Rolled-back inserts still use up IDENTITY numbers; harmless.
     Disable the SQL Agent job before running this test and enable it again afterwards (it writes to
-    downtime_events inside its open transaction; see the Script rules in document.md).
+    downtime_events inside its open transaction; see Documentation\database.md, section 9).
     Run as an admin login in SSMS, after 022.
 */
 

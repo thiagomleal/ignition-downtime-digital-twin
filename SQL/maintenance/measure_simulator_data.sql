@@ -1,7 +1,7 @@
 /*
     measure_simulator_data.sql
-    task-013: measures the real size and speed of the simulated data, to replace the estimates
-    in document.md ("Estimates (not measured yet)") and to give a baseline for the two queries
+    Measures the real size and speed of the simulated data, to compare them with the design
+    estimates and to give a baseline for the two queries
     accepted as speed risks (LINE_STATES_QUERY in sensors.py, STOPS_QUERY in operators.py).
     Read-only: only SELECT statements, nothing is changed. Safe to run at any time.
     Four parts:
@@ -47,7 +47,7 @@ FROM sys.database_files
 GROUP BY type_desc;
 
 /* 2. Actual values against the estimates (from 2024-01-01 to now)
-   Estimates in document.md: messages about 135,000; real stops about 13,500;
+   Design estimates: messages about 135,000; real stops about 13,500;
    Sunday shutdown periods about 1,260; issues about 14,200; average uptime about 91%.
    Shutdown period = a down period starting Saturday 23:59:59 (1900-01-01 was a Monday, so % 7 = 5).
    uptime_all_pct: running time / all time, over every line's periods (the open period counts up to now).

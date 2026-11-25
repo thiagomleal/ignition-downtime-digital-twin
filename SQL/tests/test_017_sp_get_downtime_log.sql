@@ -37,7 +37,7 @@
     #raw has an extra IDENTITY column, row_no, at the end: INSERT ... EXEC fills the other columns and
     numbers the rows in the order the procedure sends them, so C1 can check the sort order.
     Disable the SQL Agent job before running this test and enable it again afterwards (it writes to
-    downtime_events inside its open transaction; see the Script rules in document.md).
+    downtime_events inside its open transaction; see Documentation\database.md, section 9).
     Run as an admin login in SSMS, after 017 and 020.
 */
 

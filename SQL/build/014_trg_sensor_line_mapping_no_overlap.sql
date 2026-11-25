@@ -12,7 +12,7 @@
     Gaps (a line with no sensor for a while) are allowed on purpose, e.g. a sensor out for repair.
     On an overlap: THROW error 50001, naming both rows. The trigger runs inside the caller's transaction,
     so the whole statement is undone. Nothing is logged here: a log row written in a trigger would be
-    rolled back too; the calling procedure logs the error (rule in "Rules for logging failures").
+    rolled back too; the calling procedure logs the error (see 011_system_error_log.sql).
     Needs table 005.
     Safe to run more than once: CREATE OR ALTER replaces the trigger; no data is changed by this script.
     Run as an admin login in SSMS (ignition_user cannot create triggers).

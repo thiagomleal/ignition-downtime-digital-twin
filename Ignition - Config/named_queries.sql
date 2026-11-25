@@ -3,7 +3,7 @@
     Reference copy of the Named Queries in the Ignition project ShopfloorTools (and later ParentModel).
     NOT run from here: each query lives inside the Ignition project (Designer -> Project Browser ->
     Named Queries). This file and the project must be kept in step; the copy is for review and to
-    rebuild the project (e.g. for Docker). See "Script rules" in document.md.
+    rebuild the project (e.g. for Docker).
 
     Conventions (decided 2026-11-10, Perspective step 3):
     - Each Named Query is only an EXEC of a tested procedure, or a simple query.

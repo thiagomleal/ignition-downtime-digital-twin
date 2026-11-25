@@ -1,6 +1,6 @@
 /*
     fingerprint_simulator_data.sql
-    task-012: a fingerprint of the simulated data, to prove that an interrupted or repeated run
+    A fingerprint of the simulated data, to prove that an interrupted or repeated run
     gives exactly the same rows as an uninterrupted one (nothing duplicated, missing or changed).
     Read-only: only SELECT statements, nothing is changed. Safe to run at any time.
 
@@ -27,7 +27,7 @@ SET NOCOUNT ON;  -- keeps the Messages tab readable
 DECLARE @cutoff DATETIME2(3) = '2026-11-04 00:00:00.000';  -- UTC; history before it is complete in every run since 2026-11-05
 
 /* 1 to 3. Row counts and fingerprints, one row per table
-   Expected: the same values as the reference run recorded in document.md (task-012) */
+   Expected: the same values as the reference run recorded before the test */
 SELECT '1. Messages' AS part,                  -- message_date before the cutoff
        COUNT(*)     AS row_count,
        SUM(CAST(BINARY_CHECKSUM(m.sensor_id, m.message_date, m.insert_date, m.is_running) AS BIGINT)) AS fingerprint,

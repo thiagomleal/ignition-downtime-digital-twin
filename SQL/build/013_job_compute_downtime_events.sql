@@ -7,7 +7,7 @@
     No retries: if a run fails, the next run 5 minutes later starts again from the same open periods.
     The error stays in dbo.system_error_log and in the job history.
     The job runs as its owner (the admin login that runs this script), so ignition_user needs no grant for it.
-    Needs 012_sp_compute_downtime_events.sql, and the SQL Server Agent service running (task-003) for the job to start.
+    Needs 012_sp_compute_downtime_events.sql, and the SQL Server Agent service running (Start Mode Automatic, so the job runs again after a restart).
     Safe to run more than once: if the job exists, it is skipped, never dropped or changed.
     Run as an admin login in SSMS.
 */

@@ -6,7 +6,7 @@
       @period_start, @period_end  the report period; @period_start must be before @period_end
       @exclusions_json            NULL, '' or a JSON array such as
                                   [{"line_id":3,"exclusion_start":"2026-11-01 06:00:00","exclusion_end":"2026-11-01 08:00:00"}]
-    Rules (see "Rules the report must keep" in document.md):
+    Rules:
     - Counting ends at now: if the period reaches into the future, only time up to now counts,
       and the open period of each line counts up to now.
     - An exclusion reaching outside the period is cut to it; exclusions_cut tells the screen to warn.

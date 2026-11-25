@@ -5,7 +5,7 @@
     The procedure's own transaction is nested inside the test's: its COMMIT only closes the inner level,
     and the final ROLLBACK undoes its writes too. Side effect: IDENTITY numbers used by the test are not reused.
     Stops without changing anything if dbo.sensor_messages or dbo.downtime_events already has rows.
-    Run before the SQL Agent job exists (task-004), so nothing else calls the procedure meanwhile.
+    Run before the SQL Agent job exists (created by 013), so nothing else calls the procedure meanwhile.
     Run as an admin login in SSMS. Compare each result grid with the "Expected" comment above it.
     All dates are UTC and inside the mapping ranges loaded by populate.py.
 */

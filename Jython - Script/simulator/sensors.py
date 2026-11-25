@@ -75,7 +75,7 @@ def make_rng(*parts):
     # A random generator for these parts, e.g. make_rng("issues", 503). The same parts always give
     # the same numbers. The parts are joined into text and scrambled with MD5 before seeding: Jython's
     # random.Random gives almost the same first number for nearby seeds (1, 2, 3...), which biased
-    # the issue counts (task-011, 2026-11-05). Also used by simulator.operators
+    # the issue counts (found by the data checks, 2026-11-05). Also used by simulator.operators
     text = "|".join([str(part) for part in parts])
     return random.Random(int(hashlib.md5(text).hexdigest()[:15], 16))  # first 15 hex digits = 60 bits
 
