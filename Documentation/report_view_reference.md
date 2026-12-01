@@ -20,12 +20,19 @@ No Designer parts: these functions are only called by the other sections.
           start, end = report.last_hours(24)      # 168 for Btn7d, 720 for Btn30d
           self.view.custom.periodStart = start
           self.view.custom.periodEnd = end
+          self.view.custom.quickHours = 24        # 168 for Btn7d, 720 for Btn30d (2026-12-01)
+
+      Btn24h, Btn7d, Btn30d  props.primary (Expression, 2026-12-01; Btn24h no longer primary by hand):
+          {view.custom.quickHours} = 24           # 168 for Btn7d, 720 for Btn30d
+        The last clicked button is blue. It stays blue after the dates are edited or a filter is
+        imported (accepted: kept simple, loadFilter does not clear quickHours).
 
       Report view onStartup (on the view node, not root; runs on every opening, also after a refresh;
       full script as in the Designer, copied 2026-11-19):
           start, end = report.last_hours(24)
           self.custom.periodStart = start         # in a view event, self is the view
           self.custom.periodEnd = end
+          self.custom.quickHours = 24             # LAST 24 HOURS blue on opening (2026-12-01)
           self.custom.exclStart = start           # exclusion inputs start at the report period
           self.custom.exclEnd = end
           self.custom.exclusions = []             # exclusion list starts empty
@@ -65,6 +72,9 @@ No Designer parts: these functions are only called by the other sections.
       exclusions               array, the working exclusion list (line_id, line_label, start, end)
 
       exclMessage              text, the last ADD error ("" = none)
+
+      quickHours               number, hours of the last period button clicked (24 / 168 / 720);
+                               drives the buttons' props.primary (2026-12-01)
 
 ### PlantCard bindings
 
@@ -115,8 +125,11 @@ No Designer parts: these functions are only called by the other sections.
 
         Bindings (Expression):
 
-          LblLine.props.text:     if(isNull({view.params.line_num}), "L---",
-                                     "L-" + numberFormat({view.params.line_num}, "00"))
+          LblLine.props.text (status added 2026-12-01, e.g. "L-03 (PARTIAL)"; nothing for normal):
+                                  if(isNull({view.params.line_num}), "L---",
+                                     "L-" + numberFormat({view.params.line_num}, "00")
+                                     + if(isNull({view.params.status}) || {view.params.status} = "normal", "",
+                                          " (" + upper({view.params.status}) + ")"))
 
           LblLinePrc.props.text:  if(isNull({view.params.uptime_pct}), "--.-%",
                                      numberFormat({view.params.uptime_pct}, "0.0") + "%")
@@ -127,8 +140,9 @@ No Designer parts: these functions are only called by the other sections.
 
           LblLineDown.props.text: coalesce({view.params.down_hm}, "--")
 
-        line_id, status, run_h and down_h are not shown yet; line_id is meant for the downtime
-        log (step 6).
+        line_id, run_h and down_h are not shown yet; line_id is meant for the downtime
+        log (step 6). status is shown in LblLine (2026-12-01). The bar stays visible on excluded
+        and no-data lines (50% placeholder), by decision.
 
       Style classes (Style editor): LineTitle, LineValue, LineRun, LineDown (monospace numbers;
         colours to be finished later).
@@ -211,6 +225,7 @@ No Designer parts: these functions are only called by the other sections.
           title="Export filter", showCloseIcon=True, modal=True)
 
       ExportFilter (popup view, no page URL). defaultSize 360 x 200. Root column, classes "Card Spaced".
+        Root props.style.padding 0px 12px 12px 12px (2026-12-01: side margin)
         Params (input, default null): period_start, period_end, exclusions
         Custom: filterName, message (both empty)
 
@@ -249,6 +264,7 @@ No Designer parts: these functions are only called by the other sections.
 
       ImportFilter (popup view, no page URL; made from a copy of ExportFilter). defaultSize 360 x 200.
         Root column, classes "Card Spaced". No params.
+        Root props.style.padding 0px 12px 12px 12px (2026-12-01: side margin)
         Custom: filterId (null), message (empty)
 
           LblImportTitle  "IMPORT FILTER", class CardTitle
@@ -363,8 +379,9 @@ No Designer parts: these functions are only called by the other sections.
                     date / number, not alphabetical. The four date columns: render = date, dateFormat =
                     the default (MM/DD/YYYY HH:mm:ss). duration: render = number, numberFormat =
                     duration (00:00:00), value in seconds.)
-                    columns[4] (reason): width 120, strictWidth false, so "Troubleshooting" does not
-                    spill into Responsible.
+                    Column widths (2026-12-01; strictWidth left unchanged): line 30, status 40,
+                    downtime_started 155, response_started 155, reason 190, responsible 110,
+                    fixed_at 155, line_restarted 155, duration 90 (replaces reason width 120).
                     props.pager.activeOption 10 (options 10, 25, 50, 100, 150).
                     Row classes: LogOpen background-color rgba(192,57,43,0.06),
                     LogNoIssue background-color rgba(230,160,0,0.10).
