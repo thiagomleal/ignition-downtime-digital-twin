@@ -234,4 +234,5 @@ All objects are built by the numbered scripts in `SQL\build\` (001 to 022), run 
 | `Jython - Script\simulator\` | The five simulator modules |
 | `Jython - Script\` | `report.py`, `auth.py`, `populate.py` (fixed lists and demo users) |
 | `Ignition - Config\` | Named Queries, User Source queries and the Perspective stylesheet |
-| `Documentation\` | This file, the data generation procedure and the Report view reference |
+| `Ignition - Project\` | Project exports to import in the Gateway: `ParentModel.zip` (first), then `ShopfloorTools.zip` |
+| `Documentation\` | This file, the database reference, the data generation procedure, the Report view reference and the README pictures (`images\`) |
