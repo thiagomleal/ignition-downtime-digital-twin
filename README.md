@@ -54,6 +54,7 @@ The full diagrams, the simulator rules and the design decisions are in
 | Scripting | Jython 2.7 (Ignition Project Library) |
 | Database | Microsoft SQL Server, developed on SQL Server 2025 Developer Edition |
 | Scheduling | SQL Server Agent |
+| Containers | Docker Compose (SQL Server 2025 and Ignition 8.3.11 images) |
 | Diagrams | Mermaid |
 
 ## Repository structure
@@ -67,6 +68,8 @@ The full diagrams, the simulator rules and the design decisions are in
 | `Ignition - Config/` | Reference copies: Named Queries, User Source queries, stylesheet |
 | `Jython - Script/` | Reference copies: simulator modules, `report`, `auth`, `populate` |
 | `Documentation/` | Architecture, database, data generation and Report view reference |
+| `docker-compose.yml` | The Docker setup: SQL Server, database build, Ignition Gateway |
+| `docker/` | Files used by the Docker setup: database build script, Gateway settings, unzipped projects |
 
 ## Documentation
 
@@ -80,8 +83,73 @@ The full diagrams, the simulator rules and the design decisions are in
 
 ## How to run
 
-A Docker Compose setup is coming soon. Until then, the system can be installed by hand on one
-Windows machine in about 30 minutes.
+There are two ways to run the system:
+
+- **A. Docker** (recommended): one command builds and starts everything. Only Docker is needed.
+- **B. Manual install**: SQL Server and Ignition installed by hand on one Windows machine, in
+  about 30 minutes.
+
+## A. Docker
+
+Developed and tested on Windows 11 with Docker Desktop 4.101 (WSL 2 backend).
+
+### Prerequisites
+
+- **Docker Desktop** (on Windows, with the WSL 2 backend), running.
+- About **7 GB** of free disk space for the two images (Ignition 4.4 GB, SQL Server 2.2 GB), plus
+  room for the data.
+
+### Steps
+
+1. Clone the repository and open a terminal in its folder (Git Bash on Windows):
+
+   ```bash
+   git clone https://github.com/thiagomleal/ignition-downtime-digital-twin.git
+   cd ignition-downtime-digital-twin
+   ```
+
+2. Create your `.env` file from the example. It holds the three passwords; the example values
+   work, and you can change them before the first start:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Start everything:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   The first start downloads the images, builds `ShopfloorDB`, starts the Gateway with both
+   projects, and the simulator builds the history from 2024-01-01.
+4. Open the Gateway at `http://localhost:9088` (login `admin`, password `GATEWAY_ADMIN_PASSWORD`
+   from `.env`). Go to **Diagnostics → Logs**, filter `simulator`, and wait for
+   `History complete up to ...`.
+5. Wait up to 5 minutes for the SQL Agent job's first run, then open the report at
+   `http://localhost:9088/data/perspective/client/ShopfloorTools/report`.
+
+### Good to know
+
+| Topic | Details |
+|---|---|
+| Ports | Gateway on **9088** and SQL Server on **1434**, so they do not clash with a local Ignition (8088) or SQL Server (1433). |
+| Database access | SSMS at `localhost,1434`, login `sa`, password `MSSQL_SA_PASSWORD` from `.env`. |
+| Ignition license | Standard edition in **trial mode**: it runs in 2-hour periods. When a period ends, click **Reset Trial** on the Gateway page or restart the container. |
+| Passwords | Read on the **first start only**. To change them later, remove everything (`docker compose down -v`) and start again. |
+| Time zone | The containers' clock is **UTC** (job history and logs show UTC). The data is stored in UTC anyway, and the screens show each viewer's local time. |
+| Stop and start | `docker compose stop` / `docker compose start` keep all data. `docker compose down -v` removes everything, data included. |
+| Projects | The Gateway loads the projects from `docker/ignition/projects` on every start, so changes made in a Designer connected to the container are overwritten. |
+
+### Troubleshooting
+
+- **An image download keeps failing with `EOF`**: network prioritization software can cut large
+  downloads (seen with the Prioritization Engine of Intel Killer Performance Suite). Turn it off
+  during the download, then run `docker compose up -d` again.
+- **`docker` commands fail**: Docker Desktop is not running. Start it and wait for
+  **Engine running**.
+
+## B. Manual install
 
 ### Prerequisites
 
@@ -135,9 +203,9 @@ On the Gateway web page (usually `http://localhost:8088`):
 To check the data, or to rebuild it later, follow
 [data_generation_procedure.md](Documentation/data_generation_procedure.md).
 
-### Demo logins
+## Demo logins
 
-The report can be viewed without logging in. Logging in identifies the person and their role.
+These work with both ways of running the system. The report can be viewed without logging in. Logging in identifies the person and their role.
 All demo accounts use the password `Demo1234` (fake, for demonstration only).
 
 | Role | Login | Can do |
