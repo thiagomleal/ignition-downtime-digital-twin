@@ -1,0 +1,47 @@
+# docker-compose.yml
+# Runs the Downtime Tracker in containers: SQL Server 2025 and the one-time database setup;
+# the Ignition Gateway is added in the next step.
+#
+# Before the first start: copy .env.example to .env and set the passwords.
+# Start:  docker compose up -d        Stop:  docker compose down
+# Remove everything, data included:   docker compose down -v
+
+name: downtime-twin
+
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    environment:
+      ACCEPT_EULA: "Y"                  # accepts the SQL Server license
+      MSSQL_PID: "Developer"            # free Enterprise Developer edition (no production use)
+      MSSQL_AGENT_ENABLED: "true"       # SQL Server Agent runs the compute-downtime job; off by default
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+    ports:
+      - "1434:1433"                     # PC port 1434 -> container port 1433 (1433 is the local SQL Server)
+    volumes:
+      - sqldata:/var/opt/mssql          # database files survive stopping and starting the container
+    healthcheck:                        # "healthy" only once SQL Server answers a query
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  sql-setup:                            # runs docker/sql/setup.sh once, then stops
+    image: mcr.microsoft.com/mssql/server:2025-latest   # same image: it already has sqlcmd
+    depends_on:
+      sqlserver:
+        condition: service_healthy      # waits until SQL Server answers
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+      IGNITION_USER_PASSWORD: "${IGNITION_USER_PASSWORD:?Set IGNITION_USER_PASSWORD in .env}"
+    volumes:
+      - ./SQL/build:/build:ro           # the build scripts, read-only
+      - ./docker/sql:/setup:ro          # setup.sh, read-only
+    entrypoint: ["/bin/bash", "/setup/setup.sh"]
+    restart: "no"                       # one run; a failure is shown in its log, not retried
+
+volumes:
+  sqldata:

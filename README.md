@@ -98,9 +98,11 @@ In SSMS, with an administrator login:
 2. Create a SQL Server login `ignition_user` with a password of your choice, mapped to
    `ShopfloorDB` with the roles `db_datareader` and `db_datawriter`.
 3. Run the scripts in `SQL/build/` in number order, from `001_lines.sql` to
-   `022_sp_get_downtime_log_options.sql`. Every script is safe to run again.
+   `022_sp_get_downtime_log_options.sql`, then run `019_grants_ignition_user.sql` **again** at
+   the end. Every script is safe to run again.
    `013` creates the SQL Agent job `ShopfloorDB - compute downtime events`; `019` grants
-   `ignition_user` the right to run the report procedures.
+   `ignition_user` the right to run the report procedures. It can only grant on objects that
+   already exist, so the first run skips those created by `020` to `022`.
 4. **Disable the job** (Object Explorer → SQL Server Agent → Jobs → right-click → Disable). It is
    enabled again in step 4, once the history exists.
 
