@@ -4,7 +4,7 @@ How to rebuild the Downtime Tracker's simulated data from scratch, and how to ch
 
 Written for anyone evaluating the project: follow the steps in order and compare what you see with the "Expected" column. Each step also says why it is done that way.
 
-Last tested: 2026-11-05.
+Last tested: 2026-11-05 (manual install) and 2026-12-04 (Docker shortcut, see "If you run the system with Docker").
 
 ---
 
@@ -30,7 +30,9 @@ The data is **reproducible**: every random choice is seeded with fixed values, s
 
 ## 3. Before you start
 
-You need:
+The system can run in two ways, described in the README: **Docker** or a **manual install**. With Docker, read "If you run the system with Docker" at the end of this section first: it replaces most of this procedure.
+
+For a manual install, you need:
 
 - **SQL Server** with the `ShopfloorDB` database, all tables and the procedure installed, and the **SQL Server Agent** running with the job `ShopfloorDB - compute downtime events`.
 - **SQL Server Management Studio (SSMS)**, logged in with an administrator login (the reset deletes rows and reads the job list in `msdb`).
@@ -49,6 +51,32 @@ The scripts used are in the repository:
 **Time needed:** about 15 to 20 minutes, most of it waiting for the job and the simulator to catch up.
 
 **Time zones:** the database stores every date in UTC. The Gateway log, the SSMS job history and the Designer show local time. Both appear below; this is expected.
+
+### If you run the system with Docker
+
+With the Docker setup, you don't need the seven steps below. Removing the containers' data and starting again rebuilds everything from zero, the database included. Run these in the repository folder:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+- `docker compose down -v` deletes the containers and both data volumes: `ShopfloorDB` with all its data, and the Gateway's data. Nothing outside Docker is touched.
+- `docker compose up -d` builds `ShopfloorDB` again, starts the Gateway with both projects, and the simulator builds the history. The SQL Agent job is enabled from the start, so there is no manual step: steps 1 to 4 and step 6 are not needed.
+
+Then use **step 5** (watch the history being built) and **step 7** (run the checks), with these differences:
+
+| | Manual install | Docker |
+|---|---|---|
+| Gateway web page | `http://localhost:8088` | `http://localhost:9088` (login `admin`, password from `.env`) |
+| SSMS server | your local SQL Server | `localhost,1434`, login `sa`, password `MSSQL_SA_PASSWORD` from `.env` |
+| Time shown | Gateway log and job history in local time | Gateway log in your browser's local time; job history in UTC (the containers' clock) |
+
+**Results of the Docker test on 2026-12-04**, from a fresh clone of the repository:
+- The 11 history windows had the same counts as listed in step 5, so the generation repeats exactly in Docker too. They took about 12 seconds from the first line to the last.
+- All 10 checks of step 7 passed: 129,753 messages / 33,152 periods / 15,982 issues; check 8 was 95.16 / 4.38 / 0.47 %.
+
+The seven manual steps have not been tested on Docker. Step 1 would need a Designer connected to the container's Gateway.
 
 ---
 
