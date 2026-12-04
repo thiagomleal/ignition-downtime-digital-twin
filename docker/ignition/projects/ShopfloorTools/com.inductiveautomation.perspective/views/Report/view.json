@@ -1,0 +1,1049 @@
+{
+  "custom": {
+    "exclMessage": "",
+    "exclusions": [
+      {
+        "end": 1796168280000,
+        "line_id": 2,
+        "line_label": "L-02",
+        "start": 1796081880000
+      }
+    ],
+    "runEnd": 1796168280000,
+    "runStart": 1796081880000
+  },
+  "events": {
+    "system": {
+      "onStartup": {
+        "config": {
+          "script": "\tstart, end \u003d report.last_hours(24)\n\tself.custom.periodStart \u003d start         # in a view event, self is the view\n\tself.custom.periodEnd \u003d end\n\tself.custom.quickHours \u003d 24\n\tself.custom.exclStart \u003d start           # exclusion inputs start at the report period\n\tself.custom.exclEnd \u003d end\n\tself.custom.exclusions \u003d []             # exclusion list starts empty\n\tself.custom.exclMessage \u003d \"\"            # no message until ADD rejects something\n\tplant, lines \u003d report.empty_summary()\n\tself.custom.plant \u003d plant\n\tself.custom.lines \u003d lines\n\tself.custom.runStart \u003d None\n\tself.custom.runEnd \u003d None"
+        },
+        "scope": "G",
+        "type": "script"
+      }
+    }
+  },
+  "params": {},
+  "propConfig": {
+    "custom.exclEnd": {
+      "persistent": false
+    },
+    "custom.exclMessage": {
+      "persistent": true
+    },
+    "custom.exclStart": {
+      "persistent": false
+    },
+    "custom.exclusions": {
+      "persistent": true
+    },
+    "custom.lines": {
+      "persistent": false
+    },
+    "custom.periodEnd": {
+      "persistent": false
+    },
+    "custom.periodStart": {
+      "persistent": false
+    },
+    "custom.plant": {
+      "persistent": false
+    },
+    "custom.quickHours": {
+      "persistent": false
+    },
+    "custom.runEnd": {
+      "persistent": true
+    },
+    "custom.runStart": {
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 692
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "LblUser"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "if(coalesce({session.props.auth.authenticated}, false),\r\n   {session.props.auth.user.firstName} + \" \" + {session.props.auth.user.lastName} + \" (\" + {session.props.auth.user.roles[0]} + \")\",\r\n   \"Not logged in\")\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {},
+                  "scope": "C",
+                  "type": "login"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnLogIn"
+            },
+            "position": {
+              "basis": "80px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "config": {
+                    "expression": "!coalesce({session.props.auth.authenticated}, false)\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "primary": false,
+              "text": "LOG IN"
+            },
+            "type": "ia.input.button"
+          },
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {},
+                  "scope": "C",
+                  "type": "logout"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnLogOut"
+            },
+            "position": {
+              "basis": "80px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "config": {
+                    "expression": "coalesce({session.props.auth.authenticated}, false)\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "primary": false,
+              "text": "LOG OUT"
+            },
+            "type": "ia.input.button"
+          }
+        ],
+        "meta": {
+          "name": "LogInBar"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "alignItems": "center",
+          "justify": "space-between",
+          "style": {
+            "classes": "Card Spaced"
+          }
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "config": {
+                        "script": "\tstart, end \u003d report.last_hours(24)      # last 24 hours, epoch ms\n\tself.view.custom.periodStart \u003d start\n\tself.view.custom.periodEnd \u003d end\n\tself.view.custom.quickHours \u003d 24"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "Btn24h"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.primary": {
+                    "binding": {
+                      "config": {
+                        "expression": "{view.custom.quickHours} \u003d 24"
+                      },
+                      "type": "expr"
+                    }
+                  }
+                },
+                "props": {
+                  "text": "LAST 24 HOURS"
+                },
+                "type": "ia.input.button"
+              },
+              {
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "config": {
+                        "script": "\tstart, end \u003d report.last_hours(168)      # last 24 hours, epoch ms\n\tself.view.custom.periodStart \u003d start\n\tself.view.custom.periodEnd \u003d end\n\tself.view.custom.quickHours \u003d 168"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "Btn7d"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.primary": {
+                    "binding": {
+                      "config": {
+                        "expression": "{view.custom.quickHours} \u003d 168"
+                      },
+                      "type": "expr"
+                    }
+                  }
+                },
+                "props": {
+                  "text": "LAST 7 DAYS"
+                },
+                "type": "ia.input.button"
+              },
+              {
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "config": {
+                        "script": "\tstart, end \u003d report.last_hours(720)      # last 24 hours, epoch ms\n\tself.view.custom.periodStart \u003d start\n\tself.view.custom.periodEnd \u003d end\n\tself.view.custom.quickHours \u003d 720"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "Btn30d"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.primary": {
+                    "binding": {
+                      "config": {
+                        "expression": "{view.custom.quickHours} \u003d 720"
+                      },
+                      "type": "expr"
+                    }
+                  }
+                },
+                "props": {
+                  "text": "LAST 30 DAYS"
+                },
+                "type": "ia.input.button"
+              }
+            ],
+            "meta": {
+              "name": "PeriodButtons"
+            },
+            "props": {
+              "style": {
+                "classes": "Spaced"
+              }
+            },
+            "type": "ia.container.flex"
+          },
+          {
+            "children": [
+              {
+                "meta": {
+                  "name": "InputStart"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "config": {
+                        "bidirectional": true,
+                        "path": "view.custom.periodStart"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "format": "MMM D, YYYY HH:mm ",
+                  "formattedValue": "Nov 30, 2026 17:38 "
+                },
+                "type": "ia.input.date-time-input"
+              },
+              {
+                "meta": {
+                  "name": "LblTO"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "text": "TO"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "InputEnd"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "config": {
+                        "bidirectional": true,
+                        "path": "view.custom.periodEnd"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "format": "MMM D, YYYY HH:mm ",
+                  "formattedValue": "Dec 1, 2026 17:38 "
+                },
+                "type": "ia.input.date-time-input"
+              }
+            ],
+            "meta": {
+              "name": "PeriodInputs"
+            },
+            "props": {
+              "alignItems": "center",
+              "style": {
+                "classes": "Spaced"
+              }
+            },
+            "type": "ia.container.flex"
+          }
+        ],
+        "meta": {
+          "name": "PeriodCard"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Card Spaced"
+          }
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "LblExclTitle"
+            },
+            "position": {
+              "basis": "32px"
+            },
+            "props": {
+              "text": "EXCLUSIONS",
+              "textStyle": {
+                "classes": "CardTitle"
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "DdExclLine"
+            },
+            "position": {
+              "basis": "36px"
+            },
+            "propConfig": {
+              "props.options": {
+                "binding": {
+                  "config": {
+                    "mode": "direct",
+                    "queryPath": "Lines/ListLines",
+                    "returnFormat": "dataset"
+                  },
+                  "transforms": [
+                    {
+                      "code": "\treturn report.line_options(value)",
+                      "type": "script"
+                    }
+                  ],
+                  "type": "query"
+                }
+              },
+              "props.value": {
+                "persistent": false
+              }
+            },
+            "props": {
+              "placeholder": {
+                "text": "Select a line"
+              }
+            },
+            "type": "ia.input.dropdown"
+          },
+          {
+            "children": [
+              {
+                "meta": {
+                  "name": "InputStart"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "config": {
+                        "bidirectional": true,
+                        "path": "view.custom.exclStart"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "format": "MMM D, YYYY HH:mm ",
+                  "formattedValue": "Nov 30, 2026 17:38 "
+                },
+                "type": "ia.input.date-time-input"
+              },
+              {
+                "meta": {
+                  "name": "LblTO"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "text": "TO"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "InputExclEnd"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "config": {
+                        "bidirectional": true,
+                        "path": "view.custom.exclEnd"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "format": "MMM D, YYYY HH:mm ",
+                  "formattedValue": "Dec 1, 2026 17:38 "
+                },
+                "type": "ia.input.date-time-input"
+              }
+            ],
+            "meta": {
+              "name": "ExclInputs "
+            },
+            "props": {
+              "alignItems": "center",
+              "style": {
+                "classes": "Spaced"
+              }
+            },
+            "type": "ia.container.flex"
+          },
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {
+                    "script": "\tview \u003d self.view\n\tdropdown \u003d self.parent.getChild(\"DdExclLine\")      # BtnAdd and DdExclLine are both in ExclusionCard\n\texclusions, message \u003d report.add_exclusion(\n\t\tview.custom.exclusions,\n\t\tdropdown.props.options,\n\t\tdropdown.props.value,\n\t\tview.custom.exclStart,\n\t\tview.custom.exclEnd)\n\tview.custom.exclusions \u003d exclusions\n\tview.custom.exclMessage \u003d message"
+                  },
+                  "scope": "G",
+                  "type": "script"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnAdd"
+            },
+            "position": {
+              "basis": "34px"
+            },
+            "props": {
+              "primary": false,
+              "text": "ADD"
+            },
+            "type": "ia.input.button"
+          },
+          {
+            "meta": {
+              "name": "LblExclMsg"
+            },
+            "position": {
+              "basis": "32px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "config": {
+                    "expression": "len(coalesce({view.custom.exclMessage}, \"\")) \u003e 0"
+                  },
+                  "type": "expr"
+                }
+              },
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "coalesce({view.custom.exclMessage}, \"\")\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "textStyle": {
+                "color": "#CD0000"
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "ExclList"
+            },
+            "propConfig": {
+              "props.instances": {
+                "binding": {
+                  "config": {
+                    "path": "view.custom.exclusions"
+                  },
+                  "type": "property"
+                }
+              }
+            },
+            "props": {
+              "direction": "column",
+              "elementPosition": {
+                "grow": 0
+              },
+              "path": "ExclRow",
+              "useDefaultViewWidth": false
+            },
+            "type": "ia.display.flex-repeater"
+          },
+          {
+            "meta": {
+              "name": "LblExclEmpty"
+            },
+            "position": {
+              "basis": "32px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "config": {
+                    "expression": "len(coalesce({view.custom.exclusions}, \"\")) \u003d 0"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "text": "No exclusions added yet."
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "config": {
+                            "script": "\tview \u003d self.view\n\tplant, lines \u003d report.run_summary(view.custom.periodStart, view.custom.periodEnd, view.custom.exclusions)\n\tview.custom.plant \u003d plant\n\tview.custom.lines \u003d lines\n\tview.custom.runStart \u003d view.custom.periodStart\n\tview.custom.runEnd \u003d view.custom.periodEnd"
+                          },
+                          "scope": "G",
+                          "type": "script"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "name": "BtnRun"
+                    },
+                    "position": {
+                      "grow": 1
+                    },
+                    "props": {
+                      "text": "RUN"
+                    },
+                    "type": "ia.input.button"
+                  }
+                ],
+                "meta": {
+                  "name": "ExclRunBox"
+                },
+                "position": {
+                  "grow": 1
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "children": [
+                  {
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "config": {
+                            "script": "\tsystem.perspective.openPopup(\n\t\"importFilter\",\n\t\"ImportFilter\",\n\ttitle\u003d\"Import filter\",\n\tshowCloseIcon\u003dTrue,\n\tmodal\u003dTrue\n)"
+                          },
+                          "scope": "G",
+                          "type": "script"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "name": "BtnImport"
+                    },
+                    "position": {
+                      "basis": "AUTO",
+                      "grow": 1
+                    },
+                    "props": {
+                      "primary": false,
+                      "text": "IMPORT"
+                    },
+                    "type": "ia.input.button"
+                  },
+                  {
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "config": {
+                            "script": "\tview \u003d self.view\n\tsystem.perspective.openPopup(\n\t\t\"exportFilter\",\n\t\t\"ExportFilter\",\n\t\tparams\u003d{\n\t\t\t\"period_start\": view.custom.periodStart,\n\t\t\t\"period_end\": view.custom.periodEnd,\n\t\t\t\"exclusions\": view.custom.exclusions\n\t\t},\n\t\ttitle\u003d\"Export filter\",\n\t\tshowCloseIcon\u003dTrue,\n\t\tmodal\u003dTrue\n\t)"
+                          },
+                          "scope": "G",
+                          "type": "script"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "name": "BtnExport"
+                    },
+                    "position": {
+                      "grow": 1
+                    },
+                    "propConfig": {
+                      "props.enabled": {
+                        "binding": {
+                          "config": {
+                            "expression": "if(coalesce({session.props.auth.authenticated}, false),\r\n   {session.props.auth.user.roles[0]} \u003d \"Supervisor\",\r\n   false)\r\n"
+                          },
+                          "type": "expr"
+                        }
+                      }
+                    },
+                    "props": {
+                      "primary": false,
+                      "text": "EXPORT"
+                    },
+                    "type": "ia.input.button"
+                  },
+                  {
+                    "events": {
+                      "component": {
+                        "onActionPerformed": {
+                          "config": {
+                            "script": "\tself.view.custom.exclusions \u003d []\n\tself.view.custom.exclMessage \u003d \"\""
+                          },
+                          "scope": "G",
+                          "type": "script"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "name": "BtnClearAll"
+                    },
+                    "position": {
+                      "basis": "AUTO",
+                      "grow": 1
+                    },
+                    "props": {
+                      "primary": false,
+                      "text": "CLEAR ALL"
+                    },
+                    "type": "ia.input.button"
+                  }
+                ],
+                "meta": {
+                  "name": "ExclFileBox"
+                },
+                "position": {
+                  "grow": 1
+                },
+                "props": {
+                  "style": {
+                    "classes": "Spaced"
+                  }
+                },
+                "type": "ia.container.flex"
+              }
+            ],
+            "meta": {
+              "name": "ExclButtons"
+            },
+            "position": {
+              "grow": 1
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Spaced"
+              },
+              "wrap": "wrap"
+            },
+            "type": "ia.container.flex"
+          }
+        ],
+        "meta": {
+          "name": "ExclusionCard"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Card Spaced"
+          }
+        },
+        "scripts": {
+          "customMethods": [],
+          "extensionFunctions": null,
+          "messageHandlers": [
+            {
+              "messageType": "removeExclusion",
+              "pageScope": true,
+              "script": "\texclusions \u003d report.remove_exclusion(\n\t\tself.view.custom.exclusions,\n\t\tpayload[\"line_id\"],\n\t\tpayload[\"start\"]\n\t)\n\tself.view.custom.exclusions \u003d exclusions\n\tself.view.custom.exclMessage \u003d \"\"",
+              "sessionScope": false,
+              "viewScope": false
+            },
+            {
+              "messageType": "loadFilter",
+              "pageScope": true,
+              "script": "\tview \u003d self.view\n\tview.custom.periodStart \u003d payload[\"start\"]\n\tview.custom.periodEnd \u003d payload[\"end\"]\n\tview.custom.exclusions \u003d payload[\"exclusions\"]\n\tview.custom.exclMessage \u003d \"\"\n\tplant, lines \u003d report.empty_summary()\n\tview.custom.plant \u003d plant\n\tview.custom.lines \u003d lines\n\tview.custom.runStart \u003d None\n\tview.custom.runEnd \u003d None",
+              "sessionScope": false,
+              "viewScope": false
+            }
+          ]
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "LblPlantUptime"
+            },
+            "props": {
+              "style": {
+                "classes": "CardTitle"
+              },
+              "text": "PLANT UPTIME"
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "LblPlantPrc"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "if(isNull({view.custom.plant.uptime_pct}),\r\n   \"--.-%\",\r\n   numberFormat({view.custom.plant.uptime_pct}, \"0.0\") + \"%\")\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "style": {
+                "classes": "BigNumber"
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "BarPlant"
+            },
+            "position": {
+              "basis": "20px"
+            },
+            "propConfig": {
+              "props.value": {
+                "binding": {
+                  "config": {
+                    "expression": "coalesce({view.custom.plant.uptime_pct}, 50)\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "bar": {
+                "color": "#8FBEE0"
+              },
+              "track": {
+                "color": "#83878C"
+              }
+            },
+            "type": "ia.display.progress"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "SwRun"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "Swatch SwatchRun"
+                      }
+                    },
+                    "type": "ia.container.flex"
+                  },
+                  {
+                    "meta": {
+                      "name": "LblPlantRun"
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "expression": "if(isNull({view.custom.plant.run_h}),\r\n   \"Running -- line-h\",\r\n   \"Running \" + numberFormat({view.custom.plant.run_h}, \"#,##0.0\") + \" line-h\")\r\n"
+                          },
+                          "type": "expr"
+                        }
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "LegRun"
+                },
+                "props": {
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "Spaced"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "SwDown"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "Swatch SwatchDown"
+                      }
+                    },
+                    "type": "ia.container.flex"
+                  },
+                  {
+                    "meta": {
+                      "name": "LblPlantDown"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "expression": "if(isNull({view.custom.plant.down_h}),\r\n   \"Down -- line-h\",\r\n   \"Down \" + numberFormat({view.custom.plant.down_h}, \"#,##0.0\") + \" line-h\")\r\n"
+                          },
+                          "type": "expr"
+                        }
+                      }
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "LegDown"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "Spaced"
+                  }
+                },
+                "type": "ia.container.flex"
+              }
+            ],
+            "meta": {
+              "name": "PlantHours"
+            },
+            "props": {
+              "justify": "space-between"
+            },
+            "type": "ia.container.flex"
+          }
+        ],
+        "meta": {
+          "name": "PlantCard"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "Card Spaced"
+          }
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "meta": {
+          "name": "LineCards"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.instances": {
+            "binding": {
+              "config": {
+                "path": "view.custom.lines"
+              },
+              "type": "property"
+            }
+          }
+        },
+        "props": {
+          "direction": "column",
+          "elementPosition": {
+            "basis": "auto",
+            "grow": 0,
+            "shrink": 0
+          },
+          "path": "LineCard",
+          "useDefaultViewHeight": false,
+          "useDefaultViewWidth": false
+        },
+        "type": "ia.display.flex-repeater"
+      },
+      {
+        "meta": {
+          "name": "EmbLog"
+        },
+        "position": {
+          "basis": "750px",
+          "shrink": 0
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "config": {
+                "expression": "!isNull({view.custom.runStart})"
+              },
+              "type": "expr"
+            }
+          },
+          "props.params.period_end": {
+            "binding": {
+              "config": {
+                "path": "view.custom.runEnd"
+              },
+              "type": "property"
+            }
+          },
+          "props.params.period_start": {
+            "binding": {
+              "config": {
+                "path": "view.custom.runStart"
+              },
+              "type": "property"
+            }
+          }
+        },
+        "props": {
+          "path": "DowntimeLog"
+        },
+        "type": "ia.display.view"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Page"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

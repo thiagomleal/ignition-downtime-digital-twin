@@ -1,0 +1,33 @@
+{
+  "connectURL": "jdbc:sqlserver://sqlserver:1433",
+  "connectionProps": "databaseName=ShopfloorDB;encrypt=true;trustServerCertificate=true",
+  "connectionResetParams": "",
+  "defaultTransactionLevel": "DEFAULT",
+  "driver": "Microsoft SQLServer",
+  "evictionRate": -1,
+  "evictionTests": 3,
+  "evictionTime": 1800000,
+  "failoverMode": "STANDARD",
+  "failoverProfile": "",
+  "includeSchemaInTableName": false,
+  "password": {
+    "data": {
+      "providerName": "ShopfloorSecrets",
+      "secretName": "IGNITION_USER_PASSWORD"
+    },
+    "type": "Referenced"
+  },
+  "poolInitSize": 0,
+  "poolMaxActive": 8,
+  "poolMaxIdle": 8,
+  "poolMaxWait": 5000,
+  "poolMinIdle": 0,
+  "slowQueryLogThreshold": 60000,
+  "testOnBorrow": true,
+  "testOnReturn": false,
+  "testWhileIdle": false,
+  "translator": "MSSQL",
+  "username": "ignition_user",
+  "validationQuery": "SELECT 1",
+  "validationSleepTime": 10000
+}

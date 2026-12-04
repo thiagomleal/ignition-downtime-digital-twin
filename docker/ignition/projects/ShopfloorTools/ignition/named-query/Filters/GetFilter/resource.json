@@ -1,0 +1,40 @@
+{
+  "scope": "DG",
+  "version": 2,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "query.sql"
+  ],
+  "attributes": {
+    "useMaxReturnSize": false,
+    "autoBatchEnabled": false,
+    "fallbackValue": "",
+    "maxReturnSize": 100,
+    "cacheUnit": "SEC",
+    "type": "Query",
+    "enabled": true,
+    "cacheAmount": 1,
+    "cacheEnabled": false,
+    "database": "ShopfloorDB",
+    "fallbackEnabled": false,
+    "lastModificationSignature": "7bc35bc89b6782e5c895256194eb3818379addf7397db95f4832d89ea1580f66",
+    "permissions": [
+      {
+        "zone": "",
+        "role": ""
+      }
+    ],
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-11-18T00:27:22Z"
+    },
+    "parameters": [
+      {
+        "type": "Parameter",
+        "identifier": "filter_id",
+        "sqlType": 2
+      }
+    ]
+  }
+}

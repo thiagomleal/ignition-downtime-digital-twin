@@ -1,0 +1,16 @@
+{
+  "scope": "A",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "data.bin"
+  ],
+  "attributes": {
+    "lastModificationSignature": "f5b4d01fc89b7e1ce8f08a6cf1951cdc59084fbb6f034a294bb9b6697d8f3e20",
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-11-10T05:10:43Z"
+    }
+  }
+}

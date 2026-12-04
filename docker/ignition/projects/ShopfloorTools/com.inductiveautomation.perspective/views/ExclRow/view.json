@@ -1,0 +1,133 @@
+{
+  "custom": {},
+  "params": {
+    "end": null,
+    "line_id": null,
+    "line_label": null,
+    "start": null
+  },
+  "propConfig": {
+    "params.end": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.line_id": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.line_label": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.start": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 36
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "LblExclRowLine"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "expression": "coalesce({view.params.line_label}, \"L---\")"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "props": {
+          "style": {
+            "classes": "LineTitle",
+            "marginRight": "12px"
+          }
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "LblExclRowRange"
+        },
+        "position": {
+          "basis": "50px",
+          "grow": 1
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "struct": {
+                  "end": "{view.params.end}",
+                  "start": "{view.params.start}",
+                  "zone": "{session.props.timeZoneId}"
+                },
+                "waitOnAll": true
+              },
+              "transforms": [
+                {
+                  "code": "\treturn report.exclusion_text(value[\"start\"], value[\"end\"], value[\"zone\"])",
+                  "type": "script"
+                }
+              ],
+              "type": "expr-struct"
+            }
+          }
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "events": {
+          "component": {
+            "onActionPerformed": {
+              "config": {
+                "script": "\tsystem.perspective.sendMessage(\n\t\"removeExclusion\",\n\tpayload\u003d{\"line_id\": self.view.params.line_id, \"start\": self.view.params.start},\n\tscope\u003d\"page\")"
+              },
+              "scope": "G",
+              "type": "script"
+            }
+          }
+        },
+        "meta": {
+          "name": "BtnExclRemove"
+        },
+        "position": {
+          "basis": "26px",
+          "shrink": 0
+        },
+        "props": {
+          "image": {
+            "icon": {
+              "color": "#D00000",
+              "path": "material/clear"
+            }
+          },
+          "primary": false,
+          "text": ""
+        },
+        "type": "ia.input.button"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "alignItems": "center",
+      "style": {
+        "classes": "Spaced"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "G",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "handleTimerEvent.py"
+  ],
+  "attributes": {
+    "sharedThread": false,
+    "delay": 60000,
+    "lastModificationSignature": "df92c46e5e661f4a36755049a643fa2f509403f1a959a24a4faaf6711d1a04bd",
+    "fixedDelay": true,
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-11-06T02:37:23Z"
+    },
+    "enabled": true
+  }
+}

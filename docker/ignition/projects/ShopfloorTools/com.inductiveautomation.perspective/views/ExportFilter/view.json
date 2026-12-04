@@ -1,0 +1,189 @@
+{
+  "custom": {
+    "filterName": "",
+    "message": ""
+  },
+  "params": {
+    "exclusions": null,
+    "period_end": null,
+    "period_start": null
+  },
+  "propConfig": {
+    "custom.filterName": {
+      "persistent": true
+    },
+    "custom.message": {
+      "persistent": true
+    },
+    "params.exclusions": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.period_end": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.period_start": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 200,
+      "width": 360
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "LblExportTitle"
+        },
+        "position": {
+          "basis": "32px"
+        },
+        "props": {
+          "style": {
+            "classes": "CardTitle"
+          },
+          "text": "EXPORT FILTER"
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "TxtFilterName"
+        },
+        "position": {
+          "basis": "32px"
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "bidirectional": true,
+                "path": "view.custom.filterName"
+              },
+              "type": "property"
+            }
+          }
+        },
+        "props": {
+          "placeholder": "Filter name"
+        },
+        "type": "ia.input.text-field"
+      },
+      {
+        "meta": {
+          "name": "LblExportMsg"
+        },
+        "position": {
+          "basis": "32px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "config": {
+                "expression": "len(coalesce({view.custom.message}, \"\")) \u003e 0"
+              },
+              "type": "expr"
+            }
+          },
+          "props.text": {
+            "binding": {
+              "config": {
+                "expression": "coalesce({view.custom.message}, \"\")\r\n"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "children": [
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {
+                    "script": "\tview \u003d self.view\n\tview.custom.message \u003d \"\"\n\ttry:\n\t\treport.export_filter(\n\t\t\tself.session,\n\t\t\tview.custom.filterName,\n\t\t\tview.params.period_start,\n\t\t\tview.params.period_end,\n\t\t\tview.params.exclusions\n\t\t)\n\texcept report.FilterError, error:\n\t\tview.custom.message \u003d unicode(error)\n\t\treturn\n\texcept:\n\t\tview.custom.message \u003d \"Saving failed. Ask the administrator to check the Gateway log.\"\n\t\treturn\n\tsystem.perspective.closePopup(\"exportFilter\")"
+                  },
+                  "scope": "G",
+                  "type": "script"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnSave"
+            },
+            "position": {
+              "basis": "80px",
+              "grow": 1
+            },
+            "props": {
+              "text": "SAVE"
+            },
+            "type": "ia.input.button"
+          },
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {
+                    "draggable": true,
+                    "id": "exportFilter",
+                    "modal": false,
+                    "overlayDismiss": false,
+                    "resizable": true,
+                    "showCloseIcon": true,
+                    "type": "close",
+                    "viewPath": "",
+                    "viewportBound": false
+                  },
+                  "scope": "C",
+                  "type": "popup"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnCancel"
+            },
+            "position": {
+              "basis": "80px",
+              "grow": 1
+            },
+            "props": {
+              "primary": false,
+              "text": "CANCEL"
+            },
+            "type": "ia.input.button"
+          }
+        ],
+        "meta": {
+          "name": "ExportButtons"
+        },
+        "props": {
+          "style": {
+            "classes": "Spaced"
+          }
+        },
+        "type": "ia.container.flex"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Cardd Spaced",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "paddingRight": "12px"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

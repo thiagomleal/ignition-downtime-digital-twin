@@ -1,0 +1,50 @@
+{
+  "scope": "DG",
+  "version": 2,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "query.sql"
+  ],
+  "attributes": {
+    "useMaxReturnSize": false,
+    "autoBatchEnabled": false,
+    "fallbackValue": "",
+    "maxReturnSize": 100,
+    "cacheUnit": "SEC",
+    "type": "Query",
+    "enabled": true,
+    "cacheAmount": 1,
+    "cacheEnabled": false,
+    "database": "",
+    "fallbackEnabled": false,
+    "lastModificationSignature": "c7795e656190cb8e86486015d3a1529be2d1b8751fdb0acb32e1e251501d17d8",
+    "permissions": [
+      {
+        "zone": "",
+        "role": ""
+      }
+    ],
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-11-12T00:29:34Z"
+    },
+    "parameters": [
+      {
+        "type": "Parameter",
+        "identifier": "period_start",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "period_end",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "exclusions_json",
+        "sqlType": 7
+      }
+    ]
+  }
+}

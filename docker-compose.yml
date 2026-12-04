@@ -1,10 +1,13 @@
 # docker-compose.yml
-# Runs the Downtime Tracker in containers: SQL Server 2025 and the one-time database setup;
-# the Ignition Gateway is added in the next step.
+# Runs the Downtime Tracker in containers: SQL Server 2025 with the one-time database setup,
+# and an Ignition 8.3 Gateway (Standard edition, trial mode) with the two projects.
 #
 # Before the first start: copy .env.example to .env and set the passwords.
 # Start:  docker compose up -d        Stop:  docker compose down
 # Remove everything, data included:   docker compose down -v
+#
+# Gateway:  http://localhost:9088  (login admin / GATEWAY_ADMIN_PASSWORD)
+# Report:   http://localhost:9088/data/perspective/client/ShopfloorTools/report
 
 name: downtime-twin
 
@@ -43,5 +46,41 @@ services:
     entrypoint: ["/bin/bash", "/setup/setup.sh"]
     restart: "no"                       # one run; a failure is shown in its log, not retried
 
+  ignition-seed:                        # copies the two projects into the Gateway's data volume, then stops
+    image: inductiveautomation/ignition:8.3.11
+    volumes:
+      - ignition-data:/usr/local/bin/ignition/data        # first mount fills the volume with the image's data folder
+      - ./docker/ignition/projects:/seed/projects:ro
+    entrypoint: ["sh", "-c", "mkdir -p /usr/local/bin/ignition/data/projects && cp -r /seed/projects/. /usr/local/bin/ignition/data/projects/ && ls -la /usr/local/bin/ignition/data/projects && echo 'Projects seeded.'"]
+    restart: "no"                       # runs on every start: the repository's projects always win
+
+  ignition:
+    image: inductiveautomation/ignition:8.3.11
+    depends_on:
+      sql-setup:
+        condition: service_completed_successfully
+      ignition-seed:
+        condition: service_completed_successfully
+    environment:
+      ACCEPT_IGNITION_EULA: "Y"         # accepts the Ignition license and skips the first-start wizard
+      IGNITION_EDITION: "standard"      # Standard edition, trial mode (no license key)
+      GATEWAY_ADMIN_USERNAME: "admin"
+      GATEWAY_ADMIN_PASSWORD: "${GATEWAY_ADMIN_PASSWORD:?Set GATEWAY_ADMIN_PASSWORD in .env}"
+      DISABLE_QUICKSTART: "true"        # no sample projects
+    ports:
+      - "9088:8088"                     # PC port 9088 -> Gateway 8088 (8088 is the local Gateway)
+    volumes:
+      - ignition-data:/usr/local/bin/ignition/data
+      # connection, secret provider, user source and identity provider, read-only
+      - ./docker/ignition/external:/usr/local/bin/ignition/data/config/resources/external:ro
+    command: ["-n", "downtime-twin"]    # Gateway name
+    secrets:
+      - ignition_user_password          # mounted read-only at /run/secrets/ignition_user_password
+
+secrets:
+  ignition_user_password:
+    environment: IGNITION_USER_PASSWORD # read by the Gateway's File secret provider ShopfloorSecrets
+
 volumes:
   sqldata:
+  ignition-data:

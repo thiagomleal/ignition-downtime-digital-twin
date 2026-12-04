@@ -1,0 +1,2 @@
+def onStartup():
+	populate.run()

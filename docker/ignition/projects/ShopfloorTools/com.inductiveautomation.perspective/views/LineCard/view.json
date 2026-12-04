@@ -1,0 +1,204 @@
+{
+  "custom": {},
+  "params": {
+    "down_h": null,
+    "down_hm": null,
+    "line_id": null,
+    "line_num": null,
+    "run_h": null,
+    "run_hm": null,
+    "status": null,
+    "uptime_pct": null
+  },
+  "propConfig": {
+    "params.down_h": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.down_hm": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.line_id": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.line_num": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.run_h": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.run_hm": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.status": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.uptime_pct": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 120,
+      "width": 400
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "LblLine"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "if(isNull({view.params.line_num}), \"L---\",\r\n   \"L-\" + numberFormat({view.params.line_num}, \"00\")\r\n   + if(isNull({view.params.status}) || {view.params.status} \u003d \"normal\", \"\",\r\n        \" (\" + upper({view.params.status}) + \")\"))\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "style": {
+                "classes": "LineTitle"
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "LblLinePrc"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "if(isNull({view.params.uptime_pct}),\r\n   \"--.-%\",\r\n   numberFormat({view.params.uptime_pct}, \"0.0\") + \"%\")\r\n"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "style": {
+                "classes": "LineTitle"
+              }
+            },
+            "type": "ia.display.label"
+          }
+        ],
+        "meta": {
+          "name": "LineHeader"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "alignItems": "center",
+          "justify": "space-between"
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "meta": {
+          "name": "BarLine"
+        },
+        "position": {
+          "basis": "20px"
+        },
+        "propConfig": {
+          "props.value": {
+            "binding": {
+              "config": {
+                "expression": "coalesce({view.params.uptime_pct}, 50)"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "props": {
+          "bar": {
+            "color": "#8FBEE0"
+          },
+          "track": {
+            "color": "#83878C"
+          }
+        },
+        "type": "ia.display.progress"
+      },
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "LblLineRun"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "coalesce({view.params.run_hm}, \"--\")"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "textStyle": {
+                "classes": "LineRun"
+              }
+            },
+            "type": "ia.display.label"
+          },
+          {
+            "meta": {
+              "name": "LblLineDown"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "config": {
+                    "expression": "coalesce({view.params.down_hm}, \"--\")"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "style": {
+                "classes": "LineDown"
+              }
+            },
+            "type": "ia.display.label"
+          }
+        ],
+        "meta": {
+          "name": "LineHours"
+        },
+        "props": {
+          "justify": "space-between"
+        },
+        "type": "ia.container.flex"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Card Spaced"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

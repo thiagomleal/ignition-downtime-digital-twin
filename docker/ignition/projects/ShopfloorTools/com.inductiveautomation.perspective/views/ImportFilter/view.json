@@ -1,0 +1,192 @@
+{
+  "custom": {
+    "filterId": null,
+    "message": ""
+  },
+  "params": {},
+  "propConfig": {
+    "custom.filterId": {
+      "persistent": true
+    },
+    "custom.message": {
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 200,
+      "width": 360
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "LblImportTitle"
+        },
+        "position": {
+          "basis": "32px"
+        },
+        "props": {
+          "style": {
+            "classes": "CardTitle"
+          },
+          "text": "IMPORT FILTER"
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "LblImportMsg"
+        },
+        "position": {
+          "basis": "32px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "config": {
+                "expression": "len(coalesce({view.custom.message}, \"\")) \u003e 0"
+              },
+              "type": "expr"
+            }
+          },
+          "props.text": {
+            "binding": {
+              "config": {
+                "expression": "coalesce({view.custom.message}, \"\")\r\n"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "DdFilter"
+        },
+        "position": {
+          "basis": "42px"
+        },
+        "propConfig": {
+          "props.options": {
+            "binding": {
+              "config": {
+                "mode": "direct",
+                "queryPath": "Filters/ListFilters",
+                "returnFormat": "dataset"
+              },
+              "transforms": [
+                {
+                  "code": "\treturn report.filter_options(value, self.session.props.timeZoneId)",
+                  "type": "script"
+                }
+              ],
+              "type": "query"
+            }
+          },
+          "props.value": {
+            "binding": {
+              "config": {
+                "bidirectional": true,
+                "path": "view.custom.filterId"
+              },
+              "type": "property"
+            }
+          }
+        },
+        "props": {
+          "placeholder": {
+            "text": "Choose a filter"
+          }
+        },
+        "type": "ia.input.dropdown"
+      },
+      {
+        "children": [
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {
+                    "script": "\tview \u003d self.view\n\tview.custom.message \u003d \"\"\n\ttry:\n\t\tstart, end, exclusions \u003d report.load_filter(view.custom.filterId)\n\texcept report.FilterError, error:\n\t\tview.custom.message \u003d unicode(error)\n\t\treturn\n\texcept:\n\t\tview.custom.message \u003d \"Loading failed. Ask the administrator to check the Gateway log.\"\n\t\treturn\n\tsystem.perspective.sendMessage(\n\t\t\"loadFilter\",\n\t\tpayload\u003d{\"start\": start, \"end\": end, \"exclusions\": exclusions},\n\t\tscope\u003d\"page\"\n\t)\n\tsystem.perspective.closePopup(\"importFilter\")"
+                  },
+                  "scope": "G",
+                  "type": "script"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnLoad"
+            },
+            "position": {
+              "basis": "80px",
+              "grow": 1
+            },
+            "props": {
+              "text": "LOAD"
+            },
+            "type": "ia.input.button"
+          },
+          {
+            "events": {
+              "component": {
+                "onActionPerformed": {
+                  "config": {
+                    "draggable": true,
+                    "id": "importFilter",
+                    "modal": false,
+                    "overlayDismiss": false,
+                    "resizable": true,
+                    "showCloseIcon": true,
+                    "type": "close",
+                    "viewPath": "",
+                    "viewportBound": false
+                  },
+                  "scope": "C",
+                  "type": "popup"
+                }
+              }
+            },
+            "meta": {
+              "name": "BtnCancel"
+            },
+            "position": {
+              "basis": "80px",
+              "grow": 1
+            },
+            "props": {
+              "primary": false,
+              "text": "CANCEL"
+            },
+            "type": "ia.input.button"
+          }
+        ],
+        "meta": {
+          "name": "ImportButtons"
+        },
+        "props": {
+          "style": {
+            "classes": "Spaced"
+          }
+        },
+        "type": "ia.container.flex"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "Cardd Spaced",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "paddingRight": "12px",
+        "paddingTop": "0px"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

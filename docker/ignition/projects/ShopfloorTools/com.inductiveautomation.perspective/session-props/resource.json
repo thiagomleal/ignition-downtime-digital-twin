@@ -1,0 +1,16 @@
+{
+  "scope": "G",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "props.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-12-01T22:23:38Z"
+    },
+    "lastModificationSignature": "3f6696cc1812faf4a17ee73d26cce494a96445c6f31de8eddf75d1139185edba"
+  }
+}

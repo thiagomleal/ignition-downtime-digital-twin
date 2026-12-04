@@ -1,0 +1,10 @@
+{
+  "base": {
+    "style": {
+      "color": "#83878C",
+      "fontFamily": "monospace",
+      "fontSize": "14px",
+      "fontWeight": "bold"
+    }
+  }
+}

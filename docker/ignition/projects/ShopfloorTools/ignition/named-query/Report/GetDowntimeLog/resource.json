@@ -1,0 +1,60 @@
+{
+  "scope": "DG",
+  "version": 2,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "query.sql"
+  ],
+  "attributes": {
+    "useMaxReturnSize": false,
+    "autoBatchEnabled": false,
+    "fallbackValue": "",
+    "maxReturnSize": 100,
+    "cacheUnit": "SEC",
+    "type": "Query",
+    "enabled": true,
+    "cacheAmount": 1,
+    "cacheEnabled": false,
+    "database": "",
+    "fallbackEnabled": false,
+    "lastModificationSignature": "71c8895fba4cf351f8fdf7ff9d90f33cc716805e4bbbfb3722e92661215a448b",
+    "permissions": [
+      {
+        "zone": "",
+        "role": ""
+      }
+    ],
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-11-18T21:58:24Z"
+    },
+    "parameters": [
+      {
+        "type": "Parameter",
+        "identifier": "period_start",
+        "sqlType": 3
+      },
+      {
+        "type": "Parameter",
+        "identifier": "period_end",
+        "sqlType": 3
+      },
+      {
+        "type": "Parameter",
+        "identifier": "line_ids",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "reason_ids",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "person_ids",
+        "sqlType": 7
+      }
+    ]
+  }
+}

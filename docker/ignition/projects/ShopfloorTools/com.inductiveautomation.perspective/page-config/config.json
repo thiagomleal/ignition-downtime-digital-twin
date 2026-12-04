@@ -1,0 +1,11 @@
+{
+  "pages": {
+    "/report": {
+      "title": "",
+      "viewPath": "Report"
+    }
+  },
+  "sharedDocks": {
+    "cornerPriority": "top-bottom"
+  }
+}

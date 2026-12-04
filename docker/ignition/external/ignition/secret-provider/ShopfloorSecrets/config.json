@@ -1,0 +1,14 @@
+{
+  "profile": {
+    "type": "file"
+  },
+  "settings": {
+    "files": {
+      "IGNITION_USER_PASSWORD": {
+        "description": "",
+        "filePath": "/run/secrets/ignition_user_password",
+        "fileType": "CLEARTEXT"
+      }
+    }
+  }
+}

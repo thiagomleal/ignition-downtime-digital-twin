@@ -1,0 +1,17 @@
+{
+  "scope": "G",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "view.json",
+    "thumbnail.png"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "thiagomleal@gmail.com",
+      "timestamp": "2026-12-01T23:21:15Z"
+    },
+    "lastModificationSignature": "6562d860a3ad0059a66de60aeb65bd97da939909d9b2374886d2e7866029c613"
+  }
+}

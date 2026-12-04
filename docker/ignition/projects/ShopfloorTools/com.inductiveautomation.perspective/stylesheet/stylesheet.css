@@ -1,0 +1,14 @@
+/* Direct stylesheet authoring is an advanced feature. Knowledge of CSS required.*/
+
+.psc-Spaced {   /* used as class "Spaced" on a Flex Container */
+  gap: 8px;     /* space between its children, rows and columns */
+}
+
+.psc-Swatch {              /* small legend square */
+  flex: 0 0 11px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.psc-SwatchRun  { background-color: #8FBEE0; }   
+.psc-SwatchDown { background-color: #83878C; }   
